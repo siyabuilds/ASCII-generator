@@ -29,9 +29,9 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
         </button>
         <a
           className="icon-button github-link"
-          href="https://github.com"
+          href="https://github.com/siyabuilds/ascii-generator"
           aria-label="GitHub"
-          title="GitHub"
+          title="View ASCII Studio on GitHub"
           target="_blank"
           rel="noreferrer"
         >
