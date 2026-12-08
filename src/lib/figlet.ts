@@ -1,27 +1,31 @@
 import figlet from 'figlet'
-import standard from 'figlet/fonts/Standard'
-import slant from 'figlet/fonts/Slant'
-import big from 'figlet/fonts/Big'
-import small from 'figlet/fonts/Small'
-import block from 'figlet/fonts/Block'
-import bubble from 'figlet/fonts/Bubble'
-import digital from 'figlet/fonts/Digital'
-import threeD from 'figlet/fonts/3-D'
 import type { AsciiFont } from '../types'
 
-const fontData: Record<AsciiFont, string> = {
-  Standard: standard,
-  Slant: slant,
-  Big: big,
-  Small: small,
-  Block: block,
-  Bubble: bubble,
-  Digital: digital,
-  '3-D': threeD,
-}
+const fontLoads = new Map<AsciiFont, Promise<void>>()
 
-for (const [fontName, data] of Object.entries(fontData)) {
-  figlet.parseFont(fontName, data)
+function loadFont(fontName: AsciiFont): Promise<void> {
+  const existing = fontLoads.get(fontName)
+  if (existing) return existing
+
+  const load = fetch(
+    `${import.meta.env.BASE_URL}figlet-fonts/${encodeURIComponent(fontName)}.flf`,
+  )
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`Unable to load FIGlet font "${fontName}" (${response.status}).`)
+      }
+      return response.text()
+    })
+    .then((data) => {
+      figlet.parseFont(fontName, data)
+    })
+    .catch((cause: unknown) => {
+      fontLoads.delete(fontName)
+      throw cause
+    })
+
+  fontLoads.set(fontName, load)
+  return load
 }
 
 export async function generateAscii(
@@ -35,6 +39,7 @@ export async function generateAscii(
     ? text
     : text.trim().replace(/\s+/g, ' ')
 
+  await loadFont(font)
   return figlet.text(formattedText, {
     font,
     horizontalLayout: 'fitted',

@@ -1,14 +1,6 @@
 export type Theme = 'dark' | 'light'
 
-export type AsciiFont =
-  | 'Standard'
-  | 'Slant'
-  | 'Big'
-  | 'Small'
-  | 'Block'
-  | 'Bubble'
-  | 'Digital'
-  | '3-D'
+export type AsciiFont = string
 
 export interface GeneratorOptions {
   text: string

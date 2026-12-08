@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { generateAscii } from '../lib/figlet'
 import type { AsciiFont } from '../types'
 
@@ -15,9 +15,12 @@ export function useAsciiGenerator({
 }: UseAsciiGeneratorOptions) {
   const [output, setOutput] = useState('')
   const [error, setError] = useState('')
+  const previousFont = useRef(font)
 
   useEffect(() => {
     let active = true
+    const delay = previousFont.current === font ? 120 : 0
+    previousFont.current = font
     const timer = window.setTimeout(() => {
       if (!text.trim()) {
         setOutput('')
@@ -39,7 +42,7 @@ export function useAsciiGenerator({
               : 'Unable to generate ASCII art for this input.',
           )
         })
-    }, 120)
+    }, delay)
 
     return () => {
       active = false
